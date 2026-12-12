@@ -13,6 +13,7 @@ class RestockHooks
      * product.page.data: whether this visitor already asked about the product this session, and the one-time notice.
      *
      * @param array{productId: int, dataSource: object} $payload
+     * @return array<string, mixed>
      */
     public static function productPageData(array $payload): array
     {
