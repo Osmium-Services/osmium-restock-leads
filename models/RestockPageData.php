@@ -34,7 +34,7 @@ class RestockPageData
         $session[self::REQUESTED_KEY][$productId] = true;
     }
 
-    /** @param array<string, mixed> $session */
+    /** @param array<int|string, mixed> $session */
     public static function hasRequested(array $session, int $productId): bool
     {
         return isset($session[self::REQUESTED_KEY][$productId]);
@@ -47,6 +47,7 @@ class RestockPageData
      */
     public static function takeNotice(array &$session): ?array
     {
+        /** @var array{status: string, message: string}|null $notice */
         $notice = $session[self::NOTICE_KEY] ?? null;
         unset($session[self::NOTICE_KEY]);
 
