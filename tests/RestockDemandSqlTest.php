@@ -54,7 +54,7 @@ class RestockDemandSqlTest extends ShopDatabaseTestCase
         $this->leads->create($product, ' sam@example.com ');
         $this->leads->create($product, 'pat@example.com');
 
-        $row = $this->demandFor($product);
+        $row = $this->foundDemand($product);
 
         $this->assertSame(4, (int) $row['requests']);
         $this->assertSame(2, (int) $row['customers']);
@@ -67,7 +67,7 @@ class RestockDemandSqlTest extends ShopDatabaseTestCase
         $this->leads->create($product, 'pat@example.com');
         $this->closeLead($product, 'pat@example.com');
 
-        $row = $this->demandFor($product);
+        $row = $this->foundDemand($product);
 
         $this->assertSame(1, (int) $row['requests']);
         $this->assertSame(1, (int) $row['customers']);
@@ -89,9 +89,9 @@ class RestockDemandSqlTest extends ShopDatabaseTestCase
         $this->leads->create($available, 'a@example.com');
         $this->leads->create($unavailable, 'b@example.com');
 
-        $this->assertSame('Panel Available', $this->demandFor($available)['model_name']);
-        $this->assertSame(1, (int) $this->demandFor($available)['available']);
-        $this->assertSame(0, (int) $this->demandFor($unavailable)['available']);
+        $this->assertSame('Panel Available', $this->foundDemand($available)['model_name']);
+        $this->assertSame(1, (int) $this->foundDemand($available)['available']);
+        $this->assertSame(0, (int) $this->foundDemand($unavailable)['available']);
     }
 
     public function test_a_restocking_status_is_reported_as_restocking(): void
@@ -103,7 +103,7 @@ class RestockDemandSqlTest extends ShopDatabaseTestCase
         $product = $this->createTestProduct(['status_id' => (int) $status['id']]);
         $this->leads->create($product, 'a@example.com');
 
-        $this->assertSame(1, (int) $this->demandFor($product)['restocking']);
+        $this->assertSame(1, (int) $this->foundDemand($product)['restocking']);
     }
 
     public function test_a_deleted_product_and_a_missing_product_are_still_reported_so_they_can_be_labelled(): void
@@ -115,8 +115,8 @@ class RestockDemandSqlTest extends ShopDatabaseTestCase
         $this->leads->create($deleted, 'a@example.com');
         $this->leads->create($missing, 'b@example.com');
 
-        $this->assertNotNull($this->demandFor($deleted)['product_deleted_at']);
-        $this->assertNull($this->demandFor($missing)['model_name']);
+        $this->assertNotNull($this->foundDemand($deleted)['product_deleted_at']);
+        $this->assertNull($this->foundDemand($missing)['model_name']);
     }
 
     public function test_the_overall_totals_move_by_exactly_the_open_requests_customers_and_products_added(): void
@@ -149,5 +149,14 @@ class RestockDemandSqlTest extends ShopDatabaseTestCase
         $order = \array_map(static fn(array $row): int => (int) $row['product_id'], $this->leads->demand());
 
         $this->assertLessThan(\array_search($quiet, $order, true), \array_search($popular, $order, true));
+    }
+
+    /** @return array<string, mixed> */
+    private function foundDemand(int $productId): array
+    {
+        $row = $this->demandFor($productId);
+        $this->assertNotNull($row, "product {$productId} should be in the demand list");
+
+        return $row;
     }
 }
