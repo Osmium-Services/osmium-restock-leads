@@ -16,7 +16,7 @@ class RestockHooks
      */
     public static function productPageData(array $payload): array
     {
-        $hasSession = isset($_SESSION) && \is_array($_SESSION);
+        $hasSession = isset($_SESSION);
         $notice = $hasSession ? RestockPageData::takeNotice($_SESSION) : null;
 
         return RestockPageData::build(
